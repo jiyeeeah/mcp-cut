@@ -945,6 +945,7 @@ def _add_visual(
     height: int | None,
     start_seconds: float | None,
     track_index: int,
+    local_media: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     abs_path = _resolve_media_path(path)
 
@@ -973,9 +974,9 @@ def _add_visual(
         height = 1080
 
     folder, info, meta = _load(name)
-    draft_path = _stage_media_for_draft(folder, abs_path)
+    draft_path = local_media["file_Path"] if local_media else _stage_media_for_draft(folder, abs_path)
 
-    target_dur = int(duration_seconds * US_PER_S)
+    target_dur = local_media["duration"] if local_media else int(duration_seconds * US_PER_S)
     source_start = int(source_start_seconds * US_PER_S)
 
     mat_dur = PHOTO_LONG_DURATION_US if media_type == "photo" else max(target_dur + source_start, target_dur)
@@ -987,6 +988,8 @@ def _add_visual(
         height=height,
         has_audio=has_audio,
     )
+    if local_media:
+        mat.update(local_material_id=local_media["id"], material_name=Path(draft_path).name)
     info["materials"]["videos"].append(mat)
 
     speed = _make_speed()

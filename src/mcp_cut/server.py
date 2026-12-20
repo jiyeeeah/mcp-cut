@@ -7,17 +7,43 @@ Run:
 from __future__ import annotations
 
 import subprocess
+from pathlib import Path
 from typing import Any
 
 from mcp.server.fastmcp import FastMCP
 
 from . import draft as D
+from . import media_bin
 from .paths import CAPCUT_PROJECTS_ROOT, draft_dir
 
 HOST = "127.0.0.1"
 PORT = 5656
 
 mcp = FastMCP("mcp-cut", host=HOST, port=PORT)
+
+
+@mcp.tool()
+def import_media(draft: str, path: str) -> dict[str, Any]:
+    """Register one local video by reference without adding a timeline clip."""
+    return media_bin.register(draft, [Path(path)])
+
+
+@mcp.tool()
+def import_folder(draft: str, folder: str) -> dict[str, Any]:
+    """Register immediate MOV, MP4 and M4V children in capture order. Skip duplicates."""
+    return media_bin.register(draft, media_bin.videos(folder))
+
+
+@mcp.tool()
+def list_media(draft: str) -> dict[str, Any]:
+    """List registered video IDs, paths and durations, including missing sources."""
+    return media_bin.list_media(draft)
+
+
+@mcp.tool()
+def add_media_to_timeline(draft: str, media_id: str, has_audio: bool = True) -> dict[str, Any]:
+    """Append a registered video by ID at full duration without copying its file."""
+    return media_bin.append(draft, media_id, has_audio)
 
 
 # ---- discovery / lifecycle -------------------------------------------------

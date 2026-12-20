@@ -93,6 +93,18 @@ full length; `add_image` auto-detects pixel dimensions.
 | `delete_draft(draft)` | Recursively remove the draft folder |
 | `probe_media(path)` | ffprobe wrapper: returns duration / dimensions / fps for a local path or URL |
 
+### Local video bin
+
+Close the draft in CapCut before writing. These tools reference the original files.
+Keep them in place. Imports use ffprobe from PATH or the macOS CapCut bundle.
+
+| Tool | Purpose |
+|---|---|
+| `import_media(draft, path)` | Register one MOV, MP4 or M4V without changing the timeline |
+| `import_folder(draft, folder)` | Register direct video children in capture order, skipping previously registered paths |
+| `list_media(draft)` | Return video IDs, paths, duration in microseconds, creation time and file availability |
+| `add_media_to_timeline(draft, media_id, has_audio=True)` | Append one full video to the main track by ID. Repeated calls create repeated clips |
+
 ### Visual content
 
 | Tool | Purpose |
